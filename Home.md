@@ -194,12 +194,6 @@ Create the configuration database with this command:
 sudo sqlite3 /etc/OpenBTS-UMTS/OpenBTS-UMTS.db ".read OpenBTS-UMTS.example.sql"
 ```
 
-Copy sipauthserve's comp128 to run-time directory of OpenBTS-UMTS
-
-```
-sudo cp /OpenBTS-UMTS/comp128 /OpenBTS-UMTS/
-```
-
 You will need to setup forwarding in iptables to properly forward data between your devices, your host machine:
 
 ```
@@ -210,6 +204,31 @@ And also tell the kernel that IP forwarding is allowed:
 
 ```
 echo 1 | sudo tee /proc/sys/net/ipv4/ip_forward 1>/dev/null
+```
+
+## (Optional) Using comp128
+
+Checkout and install the `libcoredumper` library:
+
+```
+git clone https://github.com/PentHertz/libcoredumper
+```
+
+Then install checkout `subscriberRegistry` module and make the project:
+
+```
+$ git clone https://github.com/PentHertz/subscriberRegistry
+$ git submodule init
+$ git submodule update
+$ ./autogen.sh
+$ make
+$ sudo make install
+```
+
+Copy sipauthserve's comp128 to run-time directory of OpenBTS-UMTS
+
+```
+sudo cp /OpenBTS-UMTS/comp128 /OpenBTS-UMTS/
 ```
 
 # Running OpenBTS-UMTS
