@@ -1,0 +1,101 @@
+Welcome to the OpenBTS-UMTS wiki!
+
+This wiki is a backup of the original one on http://openbts.org/w/index.php/OpenBTS-UMTS, but not available anymore for now.
+
+# Introduction
+
+OpenBTS-UMTS is a Linux-based application that uses a software radio to present a UMTS network to any standard 3G UMTS handset or modem. It builds upon the OpenBTS framework, where the MS or UE is treated as an IP endpoint at the edge of the network.
+
+# Release Features/Capabilities
+
+* supports original UMTS Release 99 (or Release 3)
+* supports packet-switched services only (i.e. data)
+* supports a single U-ARFCN
+* supports one or two high-speed active data sessions
+* spreading factors of 4-256
+* rate-1/2 convolutional coding
+* rate-1/3 turbo coding
+* maximum downlink data speed of 106 Kbytes/s
+* maximum uplink data speed of 52 Kbytes/s
+* Integrity Protection of GSM SIMs
+* Features not supported in this release:
+  * circuit-switched services (e.g. voice, text)
+  * handover
+  * Inter-RAT mobility (moving b/w a 2G and 3G network)
+  * paging
+  * ciphering
+  * USIM-based authentication
+
+# Supported Hardware
+Initial integration of the OpenBTS-UMTS public release was accomplished with the Range Networks SDR1 (a.k.a. RAD1). Support for recent Ettus Research USRP devices is now available. Integration with other software-defined radios is ongoing, see [Radio Integration](http://web.archive.org/web/20200224044856/http://openbts.org/w/index.php?title=RadioIntegration) for more information about connecting OpenBTS and OpenBTS-UMTS to different radio interfaces.
+
+# Range Networks SDR1
+The Range Networks SDR1 was designed primarily for 2G and 2.5G operation. Thus, operation with the OpenBTS-UMTS release can not be guaranteed with all SDR1 radios, since the USB2.0 interface is highly stressed to maintain the required data rates for 3G. Moreover, it requires a reprogramming of the SDR1's clock chip from 52Mhz to 61.44Mhz, which is described later on this page.
+
+# Ettus Research USRP
+Supported Ettus Research products include third generation USRP devices (B200 series and X-series) and second generation models with capable bandwidth for UMTS (N-series). Older Ettus Research USB 2.0 based products are not supported by OpenBTS-UMTS due to transport bus limitations. Supported USRP devices include Intel SSE optimization for UMTS pulse shaping and host resampling operations.
+
+**Ettus Research UMTS Capable Devices**
+
+|                  |  Transport                          | Recommended RF | Frequency Accuracy |
+|------------------|-------------------------------------|----------------|--------------------|
+| B200/B210/B205   | USB 3.0                             |   Integrated   | TCXO 2.0 ppm       |
+| X300/X310        | 1 or 10 Gigabit Ethernet/PCI-Express| SBX, WBX, CBX  | TCXO 2.5 ppm       |
+| N200/N210        | 1 Gigabit Ethernet                  | SBX, WBX, CBX  | TCXO 2.5 ppm       |
+| USRP2            | 1 Gigabit Ethernet                  | SBX, WBX, CBX  |  VCXO 20 ppm       |
+
+Not that clock accuracy can be optimized to <1 ppb with a GPSDO.
+
+**UMTS Band Support**
+|                  |  Frequency Range                    | UMTS Bands                    | Output Power |
+|------------------|-------------------------------------|-------------------------------|--------------|
+| B200/B210/B205   | 70 MHz - 6 GHz                      | 1-14, 19-21, 22, 25, 26, 32   | up to 100 mW |
+| WBX              | 50 Mhz - 2.2 GHz                    | 1-14, 19-21, 25, 26, 32       | TCXO 2.5 ppm |
+| SBX              | 400 MHz - 4.4 GHz                   | 1-14, 19-21, 22, 25, 26, 32   | TCXO 2.5 ppm |
+| CBX              | 1.2 GHz - 6 GHz                     | 1-4, 7, 9-11, 21, 22, 25      |  VCXO 20 ppm |
+
+
+# CPU requirements
+OpenBTS-UMTS is a more computationally intensive application than OpenBTS, since the UMTS channel bandwidth is roughly 13x larger than a GSM channel. Generally, a multi-core high performance CPU is required, such as Intel Core i3, i5, or i7 running at more than 1.6Ghz. Intel Atom processors are too weak to support the current implementation.
+
+# Range Networks Development Kits
+
+There's good news and bad news for users or Range Networks development kits. The good news is that you already have an SDR1 that may work. The bad news is that it is connected to an Atom-based CPU board, which is not suitable for UMTS. You will need to connect your SDR1 to a more powerful CPU board.
+
+# Phones/Modems tested
+
+* Works
+  * iPhones (3, 4, and 5)
+  * HTC Velocity
+  * Samsung Galaxy
+  * Palm Pre
+  * a variety of Multitech modems
+*Doesn't work
+  * None so far. Please update at will.
+
+# SIMS and Authentication
+
+UMTS mandates mutual authentication between the UE and the NodeB. This is a major change from 2G/2.5G authentication, where only the BTS authenticates the MS.
+
+A good presentation of UMTS security is available at [http://www.netlab.tkk.fi/opetus/s38153/k2003/Lectures/g42UMTS_security.pdf](http://web.archive.org/web/20200704044654/http://www.netlab.tkk.fi/opetus/s38153/k2003/Lectures/g42UMTS_security.pdf)
+
+Another detailed description is available at [http://www.3g4g.co.uk/Tutorial/ZG/zg_security.html](http://web.archive.org/web/20200704044654/http://www.3g4g.co.uk/Tutorial/ZG/zg_security.html)
+
+So what does this mean? The subscriber registry will need to know the SIM's K_i value to
+
+perform authentication and
+enable integrity protection.
+Without proper authentication and integrity protection, the UE will not attach (or register) with OpenBTS-UMTS. For most users, this means you must provide the SIMs for the UEs on the network. The only way to use SIMs from another provider is to obtain the K_i through a roaming interface to the provider's HLR/HSS.
+
+This also means that some of the features that circumvented authentication in OpenBTS, like open registration, are not possible with OpenBTS-UMTS.
+
+USIMs (e.g. 3G SIMs) are not currently supported by the OpenBTS-UMTS implementation. They require different authentication algorithms than GSM SIMs; these algorithms are not supported in the public release of OpenBTS-UMTS.
+
+# Build, Install, Setup, and Run Instructions
+
+The following prerequisites are required to build and run OpenBTS-UMTS:
+
+* Development and build packages for your Linux distribution. These are mostly unchanged from OpenBTS.
+[ASN1C compiler](http://web.archive.org/web/20200704044654/http://lionet.info/asn1c/). Version 0.9.23 is required.
+* Sipauthserve for handset registration and processing handsets. See [Installing the Subscriber Registry and Sipauthserve](http://web.archive.org/web/20200704044654/http://openbts.org/w/index.php?title=BuildInstallRun#Build_and_Install_the_Subscriber_Registry_and_Sipauthserve).
+* Valid SIM with a known IMSI and Ki values. These values must be added to the subscriber registry
