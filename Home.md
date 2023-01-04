@@ -121,6 +121,7 @@ $ git submodule update
 You are now ready to build OpenBTS-UMTS, from your checked-out OpenBTS-UMTS directory:
 
 ```
+  ./install_dependences.sh # install all dependencies without caring 
   ./autogen.sh
   ./configure
   make
