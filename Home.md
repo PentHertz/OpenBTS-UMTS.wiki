@@ -96,6 +96,130 @@ USIMs (e.g. 3G SIMs) are not currently supported by the OpenBTS-UMTS implementat
 The following prerequisites are required to build and run OpenBTS-UMTS:
 
 * Development and build packages for your Linux distribution. These are mostly unchanged from OpenBTS.
-[ASN1C compiler](http://web.archive.org/web/20200704044654/http://lionet.info/asn1c/). Version 0.9.23 is required.
+[ASN1C compiler](http://web.archive.org/web/20200704044654/http://lionet.info/asn1c/). Version 0.9.23 is required (provided in the repo).
 * Sipauthserve for handset registration and processing handsets. See [Installing the Subscriber Registry and Sipauthserve](http://web.archive.org/web/20200704044654/http://openbts.org/w/index.php?title=BuildInstallRun#Build_and_Install_the_Subscriber_Registry_and_Sipauthserve).
 * Valid SIM with a known IMSI and Ki values. These values must be added to the subscriber registry
+
+# Obtaining the (unofficial) Source
+
+OpenBTS-UMTS is available on GitHub, ensure that you have Git installed on your system.
+
+```
+git clone https://github.com/PentHertz/OpenBTS-UMTS.git
+```
+
+The NodeManager component is setup as a git submodule and can be added with the following commands. Note that the current configuration requires a GitHub account to check out the submodule.
+
+```
+$ cd  OpenBTS-UMTS
+$ git submodule init
+$ git submodule update
+```
+
+# Configure and Build
+
+You are now ready to build OpenBTS-UMTS, from your checked-out OpenBTS-UMTS directory:
+
+```
+  ./autogen.sh
+  ./configure
+  make
+  sudo make install
+```
+
+## Ettus Research USRP
+
+Make sure that the Ettus UHD driver was found in the output when running configure. When found, Intel SSE support will also be tested and automatically enabled. If UHD is not found, verify that the UHD driver is properly installed.
+
+```
+checking for UHD... yes
+checking whether mmx is supported... yes
+checking whether sse is supported... yes
+checking whether sse2 is supported... yes
+checking whether sse3 is supported... yes
+checking whether ssse3 is supported... yes
+checking whether sse4.1 is supported... yes
+checking whether sse4.2 is supported... yes
+```
+
+The UHD device should be detectable before running OpenBTS. Device presence can be checked with the uhd_usrp_probe command installed with the UHD driver.
+
+```
+uhd_usrp_probe 
+[INFO] [UHD] linux; GNU C++ version 11.2.0; Boost_107400; UHD_4.1.0.5-3
+[INFO] [B200] Loading firmware image: /usr/share/uhd/images/usrp_b200_fw.hex...
+[INFO] [B200] Detected Device: B205mini
+[INFO] [B200] Loading FPGA image: /usr/share/uhd/images/usrp_b205mini_fpga.bin...
+[INFO] [B200] Operating over USB 3.
+[INFO] [B200] Initialize CODEC control...
+[INFO] [B200] Initialize Radio control...
+[INFO] [B200] Performing register loopback test... 
+[INFO] [B200] Register loopback test passed
+[INFO] [B200] Setting master clock rate selection to 'automatic'.
+[INFO] [B200] Asking for clock rate 16.000000 MHz... 
+[INFO] [B200] Actually got clock rate 16.000000 MHz.
+  _____________________________________________________
+ /
+|       Device: B-Series Device
+|     _____________________________________________________
+|    /
+|   |       Mboard: B205mini
+|   |   serial: 31BBF5F
+|   |   name: B205i
+|   |   product: 30522
+|   |   revision: 3
+|   |   FW Version: 8.0
+|   |   FPGA Version: 7.0
+```
+
+## Range Networks RAD1
+
+You will need to go into the TransceiverRAD1 directory and run the following script right before running the OpenBTS-UMTS binary in the apps directory (OpenBTS-UMTS/apps/):
+
+```
+  sudo ./clkit_61_44mhz.sh
+```
+
+## Setup
+
+The OpenBTS-UMTS application will be placed into the /OpenBTS-UMTS directory. Before running it, there are several other support steps necessary. The first is to instantiate some run-time artifacts needed by OpenBTS-UMTS, including the initial database:
+
+```
+sudo mkdir /var/log/OpenBTS-UMTS
+```
+
+Create the configuration database with this command:
+```
+sudo sqlite3 /etc/OpenBTS-UMTS/OpenBTS-UMTS.db ".read OpenBTS-UMTS.example.sql"
+```
+
+Copy sipauthserve's comp128 to run-time directory of OpenBTS-UMTS
+
+```
+sudo cp /OpenBTS-UMTS/comp128 /OpenBTS-UMTS/
+```
+
+You will need to setup forwarding in iptables to properly forward data between your devices, your host machine:
+
+```
+sudo iptables -t nat -A POSTROUTING -o <INTERNET INTERFACE> -j MASQUERADE
+```
+
+And also tell the kernel that IP forwarding is allowed:
+
+```
+echo 1 | sudo tee /proc/sys/net/ipv4/ip_forward 1>/dev/null
+```
+
+# Running OpenBTS-UMTS
+
+After successfully building and configuring, you are ready to launch OpenBTS-UMTS:
+
+```
+cd /OpenBTS-UMTS
+sudo ./OpenBTS-UMTS
+
+Several useful commands are available for debugging the packet-switched OpenBTS-UMTS application. Launch the OpenBTS-UMTS CLI to manipulate and configure your UMTS installation.
+
+```
+```
