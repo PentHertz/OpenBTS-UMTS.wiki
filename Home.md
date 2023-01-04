@@ -211,7 +211,12 @@ echo 1 | sudo tee /proc/sys/net/ipv4/ip_forward 1>/dev/null
 Checkout and install the `libcoredumper` library:
 
 ```
-git clone https://github.com/PentHertz/libcoredumper
+$ git clone https://github.com/PentHertz/libcoredumper
+$ cd libcoredumper
+$ ./build.sh
+$ cd coredumper-1.2.1#
+$ ./configure
+$ make && make install
 ```
 
 Then install checkout `subscriberRegistry` module and make the project:
