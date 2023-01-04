@@ -218,8 +218,25 @@ After successfully building and configuring, you are ready to launch OpenBTS-UMT
 ```
 cd /OpenBTS-UMTS
 sudo ./OpenBTS-UMTS
+```
 
 Several useful commands are available for debugging the packet-switched OpenBTS-UMTS application. Launch the OpenBTS-UMTS CLI to manipulate and configure your UMTS installation.
 
 ```
+sudo /OpenBTS-UMTS/OpenBTS-UMTSCLI
 ```
+
+# FAQ
+
+Regarding troubleshoot SDR1, YMMV
+
+**My data stream is always dropping, what can I do?**
+
+Try increasing the transceiver buffer size. The default is 1e6, but this can be increased depending on your available hardware.
+
+```
+config UMTS.RLC.TransceiverBufferSize 5000000
+rawconfig UMTS.RLC.TransceiverBufferSize 100000000
+```
+
+
