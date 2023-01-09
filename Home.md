@@ -237,6 +237,74 @@ Copy sipauthserve's comp128 to run-time directory of OpenBTS-UMTS
 sudo cp /OpenBTS-UMTS/comp128 /OpenBTS-UMTS/
 ```
 
+# Using OpenBTS-UMTS with the LimeSDR (experimental)
+
+There is an experimental patch for LimeSDR that uses SoapyUHD to run OpenBTS-UMTS on the LimeSDR. 
+You can try it by installing the following dependencies:
+
+```
+$ sudo apt install uhd-soapysdr libsoapysdr-dev soapysdr-module-lms7 limesuite liblimesuite20.10-1 liblimesuite-dev
+```
+
+And then make sure Soapy see's only the LimeSDR. If the audio devices is displayed as follows you will have to remove it:
+
+```
+# SoapySDRUtil --find
+######################################################
+##     Soapy SDR -- the SDR abstraction library     ##
+######################################################
+
+[ERROR] avahi_client_new() failed: Daemon not running
+[ERROR] avahi_client_new() failed: Daemon not running
+[INFO] [UHD] linux; GNU C++ version 11.2.0; Boost_107400; UHD_4.1.0.5-3
+
+RtApiPulse::DeviceInfo pa_context_connect() failed: Connection refused
+
+ALSA lib pcm_dmix.c:1032:(snd_pcm_dmix_open) unable to open slave
+
+RtApiAlsa::getDeviceInfo: snd_pcm_open error for device (default), No such file or directory.
+
+ALSA lib pcm_dsnoop.c:601:(snd_pcm_dsnoop_open) unable to open slave
+
+RtApiAlsa::getDeviceInfo: snd_pcm_open error for device (default), No such file or directory.
+
+Found device 0
+  default_input = False
+  default_output = False
+  device_id = 8
+  driver = audio
+  label = hw:USB Audio,0
+
+Found device 1
+  default_input = False
+  default_output = False
+  device_id = 9
+  driver = audio
+  label = hw:USB Audio,1
+
+Found device 2
+  default_input = False
+  default_output = False
+  device_id = 10
+  driver = audio
+  label = hw:USB Audio,2
+
+Found device 3
+  addr = 1d50:6108
+  driver = lime
+  label = LimeSDR-USB [USB 3.0] 9072C00D5261F
+  media = USB 3.0
+  module = FX3
+  name = LimeSDR-USB
+  serial = 0009072C00D5261F
+```
+
+Remove it as follows:
+
+```
+sudo apt remove soapysdr0.8-module-audio
+```
+
 # Running OpenBTS-UMTS
 
 After successfully building and configuring, you are ready to launch OpenBTS-UMTS:
