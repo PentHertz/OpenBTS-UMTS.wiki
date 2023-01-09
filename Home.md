@@ -106,6 +106,7 @@ OpenBTS-UMTS is available on GitHub, ensure that you have Git installed on your 
 
 ```
 git clone https://github.com/PentHertz/OpenBTS-UMTS.git
+# Optionally use 1.1 branch for a stable version
 ```
 
 The NodeManager component is setup as a git submodule and can be added with the following commands. Note that the current configuration requires a GitHub account to check out the submodule.
