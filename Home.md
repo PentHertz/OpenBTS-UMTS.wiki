@@ -124,8 +124,8 @@ You are now ready to build OpenBTS-UMTS, from your checked-out OpenBTS-UMTS dire
 ```
   ./install_dependences.sh # install all dependencies without caring 
   ./autogen.sh
-  ./configure
-  make
+   ./configure CXXFLAGS="-O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0" CFLAGS="-O2 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0"
+   make -j $(nproc)
   sudo make install
 ```
 
